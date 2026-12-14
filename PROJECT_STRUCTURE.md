@@ -8,6 +8,8 @@
 sites/
 ├─ src/                 アプリ本体のソースコード
 │  ├─ App.tsx
+│  ├─ Community.tsx       ネタ共有、お題小説、ポーズ集
+│  ├─ community.css       創作ひろばの画面スタイル
 │  ├─ lib/
 │  │  └─ supabase.ts
 │  ├─ main.tsx
@@ -15,6 +17,7 @@ sites/
 │  └─ vite-env.d.ts
 ├─ supabase/
 │  └─ migrations/       Supabaseデータベースのテーブルとアクセス制御
+│     └─ 20261214000001_create_community_content.sql
 ├─ .github/
 │  └─ workflows/        GitHub Actionsの公開設定
 ├─ dist/                本番ビルドの出力先（自動生成）
@@ -44,6 +47,9 @@ sites/
 | `vite.config.ts` | Viteの設定です。React用プラグインを有効にします。 |
 | `.github/workflows/deploy.yml` | `main` へのpushをきっかけにアプリをビルドし、GitHub Pagesへデプロイします。 |
 | `supabase/migrations/20261214000000_create_profiles_and_drafts.sql` | プロフィール・小説下書きテーブルを作成し、Row Level Securityでユーザーごとにデータを保護します。 |
+| `supabase/migrations/20261214000001_create_community_content.sql` | 共有ネタ、月のお題、公開許可済み短編、管理者登録のポーズ画像とStorageバケットを作成します。 |
+
+ポーズ画像の登録には、Supabase Authの管理者ユーザーの `app_metadata` に `role: "admin"` を設定します。月のお題は `monthly_prompts` の有効行を毎月手動で更新します。
 
 ## `src/` のファイル
 
@@ -51,6 +57,8 @@ sites/
 | --- | --- |
 | `src/main.tsx` | アプリのエントリーポイントです。`App`をHTMLの`#root`に表示し、スタイルシートを読み込みます。 |
 | `src/App.tsx` | 画面の内容と動作をまとめています。メール認証、プロフィール更新、下書き保存、練習画面とお題ガチャを扱います。 |
+| `src/Community.tsx` | 創作ひろば。ネタガチャと投稿、月のお題短編の投稿・公開、トレース用ポーズ集を扱います。 |
+| `src/community.css` | 創作ひろばの投稿フォーム、公開作品、ポーズギャラリーをスタイリングします。 |
 | `src/lib/supabase.ts` | 環境変数を使ってSupabaseクライアントを初期化します。認証やユーザー別データの読み書きに使います。 |
 | `src/styles.css` | 色、レイアウト、文字、ボタン、画面幅に応じた表示など、アプリ全体の見た目を定義します。 |
 | `src/vite-env.d.ts` | Viteが提供する型定義をTypeScriptに読み込ませます。CSSの読み込みなどを型チェックできるようにします。 |

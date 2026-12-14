@@ -95,7 +95,7 @@ h1, h2, p { margin-top: 0; }
 .section-heading .eyebrow { margin-bottom: 5px; }
 .section-heading h2 { margin: 0; font-family: "Noto Serif JP", serif; font-size: 17px; font-weight: 500; letter-spacing: .04em; }
 .section-aside { padding-bottom: 2px; color: #9b9d95; font-size: 9px; }
-.practice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.practice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
 .practice-card { position: relative; display: flex; min-height: 183px; flex-direction: column; align-items: flex-start; padding: 17px 17px 16px; border: 1px solid #e9e8df; border-radius: 9px; background: #fbfaf6; text-align: left; cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; }
 .practice-card:hover { transform: translateY(-3px); border-color: #d9ddd0; box-shadow: 0 9px 22px rgba(58,70,59,.06); }
 .practice-icon { display: grid; width: 33px; height: 33px; place-items: center; border-radius: 8px; background: #eef0e9; color: #687b67; }

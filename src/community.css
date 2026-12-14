@@ -1,0 +1,64 @@
+.community-page { animation: appear .35s ease both; }
+.community-header { margin: 11px 0 23px; }
+.community-header h1 { margin: 0; font-family: "Noto Serif JP", serif; font-size: clamp(26px, 3vw, 35px); font-weight: 500; letter-spacing: .045em; }
+.community-header > p:last-child { margin: 8px 0 0; color: #898f87; font-size: 11px; }
+.community-tabs { display: flex; gap: 5px; margin-bottom: 20px; padding: 5px; border: 1px solid #e6e6de; border-radius: 8px; background: #fbfaf6; }
+.community-tabs button { padding: 9px 15px; border: 0; border-radius: 5px; background: transparent; color: #858d83; font-size: 10px; cursor: pointer; }
+.community-tabs button.selected { background: #e9ece3; color: #4f654f; font-weight: 600; }
+.community-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px; margin-top: 15px; }
+.community-panel { min-width: 0; padding: 21px; border: 1px solid #e6e6dc; border-radius: 10px; background: #fbfaf6; }
+.community-panel h2 { margin: 0 0 9px; font-family: "Noto Serif JP", serif; font-size: 18px; font-weight: 500; letter-spacing: .04em; }
+.community-panel > p:not(.eyebrow):not(.community-message) { color: #858d83; font-size: 10px; line-height: 1.8; }
+.community-panel .eyebrow { margin-bottom: 7px; }
+.community-form { display: grid; align-content: start; gap: 14px; }
+.community-form label { display: grid; gap: 6px; color: #687267; font-size: 10px; }
+.community-form input:not([type="radio"]):not([type="checkbox"]), .community-form textarea, .community-form select { width: 100%; min-width: 0; border: 1px solid #e2e3da; border-radius: 5px; padding: 10px; background: #fffefa; color: #3c463e; font: inherit; }
+.community-form textarea { resize: vertical; line-height: 1.8; }
+.community-form input:focus, .community-form textarea:focus, .community-form select:focus { outline: 2px solid #91a28e; outline-offset: 1px; }
+.community-author { display: flex; gap: 14px; margin: 0; border: 0; padding: 0; }
+.community-author legend { margin-bottom: 6px; color: #687267; font-size: 10px; }
+.community-author label { display: flex; align-items: center; gap: 5px; }
+.community-author input, .community-consent input { accent-color: #526b59; }
+.community-counter { justify-self: end; color: #9b9d95; font-size: 9px; }
+.community-consent { display: flex !important; grid-template-columns: auto 1fr; align-items: center; gap: 8px !important; padding: 10px; border: 1px solid #e6e6dc; border-radius: 5px; background: #fffefa; line-height: 1.7; }
+.community-consent input { flex: 0 0 auto; margin: 0; }
+.community-message { margin: 0; border-left: 2px solid #91a28e; padding: 8px 10px; background: #eff0e8; color: #657160; font-size: 10px; line-height: 1.7; }
+.community-result { margin-top: 19px; border: 1px solid #e5e4d8; border-radius: 7px; padding: 17px; background: #fffefa; }
+.community-meta { display: flex; justify-content: space-between; gap: 10px; color: #9a9d94; font-size: 9px; }
+.community-result h3, .community-story h3 { margin: 13px 0 8px; font-family: "Noto Serif JP", serif; font-size: 15px; font-weight: 500; }
+.community-result > p, .community-story > p { color: #70796f; font-size: 10px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.community-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0; }
+.community-tags span { border-radius: 999px; padding: 4px 8px; background: #eff0e8; color: #71816d; font-size: 9px; }
+.monthly-prompt-panel { margin-bottom: 15px; }
+.monthly-prompt-panel blockquote { margin: 15px 0; border-left: 3px solid #91a28e; padding: 12px 15px; background: #f2f2eb; color: #46574a; font-family: "Noto Serif JP", serif; font-size: 16px; line-height: 1.9; }
+.community-story { margin-top: 13px; border-top: 1px solid #e9e8e1; padding-top: 14px; }
+.community-story h3 { margin-top: 9px; }
+.private-story-list { display: grid; gap: 7px; border-top: 1px solid #e9e8e1; padding-top: 12px; }
+.private-story-list .eyebrow { margin-bottom: 0; }
+.private-story-list button { display: flex; justify-content: space-between; gap: 8px; padding: 9px 10px; border: 1px solid #e6e6dc; border-radius: 5px; background: #fffefa; color: #526057; font-size: 10px; text-align: left; cursor: pointer; }
+.private-story-list button span { color: #8b9788; }
+.community-license { border-left: 2px solid #91a28e; padding: 9px 12px; background: #eff0e8; }
+.pose-upload { margin: 15px 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pose-upload .eyebrow, .pose-upload h2, .pose-upload .community-message, .pose-upload button { grid-column: 1 / -1; }
+.pose-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
+.pose-card { overflow: hidden; border: 1px solid #e6e6dc; border-radius: 9px; background: #fbfaf6; }
+.pose-card > a { display: grid; height: 245px; place-items: center; background-color: #f2f2eb; background-image: linear-gradient(45deg,#e9e9e0 25%,transparent 25%),linear-gradient(-45deg,#e9e9e0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e9e9e0 75%),linear-gradient(-45deg,transparent 75%,#e9e9e0 75%); background-size: 18px 18px; background-position: 0 0,0 9px,9px -9px,-9px 0; }
+.pose-card img { width: 100%; height: 100%; object-fit: contain; }
+.pose-card > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px; padding: 12px; }
+.pose-card h3 { grid-column: 1 / -1; margin: 0; font-family: "Noto Serif JP", serif; font-size: 12px; font-weight: 500; }
+.pose-card span, .pose-card > div > a { color: #858d83; font-size: 9px; }
+.pose-card > div > a { color: #526b59; }
+.pose-intro { margin-bottom: 14px; }
+.pose-intro .community-license { color: #657160 !important; }
+
+@media (max-width: 760px) {
+  .community-columns { grid-template-columns: 1fr; }
+  .pose-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .community-panel { padding: 16px; }
+  .community-tabs button { flex: 1; padding: 9px 5px; font-size: 9px; }
+  .pose-grid { grid-template-columns: 1fr; }
+  .pose-upload { grid-template-columns: 1fr; }
+  .pose-upload .eyebrow, .pose-upload h2, .pose-upload .community-message, .pose-upload button { grid-column: auto; }
+}

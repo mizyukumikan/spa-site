@@ -3,8 +3,9 @@ import themeCsv from "./odai.csv?raw";
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
+import Community from "./Community";
 
-type Screen = "home" | "illustration" | "novel" | "gacha" | "profile";
+type Screen = "home" | "illustration" | "novel" | "gacha" | "community" | "profile";
 type PromptKind = "all" | "illustration" | "novel";
 type AuthMode = "sign_in" | "sign_up";
 type DraftSaveState = "idle" | "saving" | "saved" | "error";
@@ -71,6 +72,7 @@ const navigation: { id: Screen; label: string; icon: IconName }[] = [
   { id: "illustration", label: "イラスト練習", icon: "pencil" },
   { id: "novel", label: "小説練習", icon: "book" },
   { id: "gacha", label: "お題ガチャ", icon: "sparkles" },
+  { id: "community", label: "創作ひろば", icon: "sun" },
   { id: "profile", label: "アカウント", icon: "user" },
 ];
 
@@ -596,6 +598,13 @@ function App() {
                     <strong>お題をひいてみる</strong>
                     <span className="card-arrow"><Icon name="arrow" size={17} /></span>
                   </button>
+                  <button className="practice-card community-card" onClick={() => setScreen("community")}>
+                    <span className="practice-icon"><Icon name="sun" size={20} /></span>
+                    <span className="practice-meta">04 / COMMUNITY</span>
+                    <strong>創作ひろば</strong>
+                    <span className="practice-description">ネタ、月のお題、ポーズ集</span>
+                    <span className="card-arrow"><Icon name="arrow" size={17} /></span>
+                  </button>
                 </div>
               </section>
             </>
@@ -680,6 +689,17 @@ function App() {
               </div>
               <div className="gacha-footnote"><Icon name="sun" size={16} /><span>気に入ったお題は、自由にアレンジして使ってください。随時お題募集中です。</span></div>
             </section>
+          )}
+
+          {screen === "community" && (
+            <Community
+              displayName={displayName}
+              isAdmin={user?.app_metadata.role === "admin"}
+              onUseIdea={(plot) => {
+                setDraft((current) => current ? `${current}\n\n${plot}\n\n` : `${plot}\n\n`);
+                setScreen("novel");
+              }}
+            />
           )}
 
           {screen === "profile" && guestMode && (

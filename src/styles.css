@@ -212,6 +212,7 @@ h1, h2, p { margin-top: 0; }
 .auth-card h1 { margin: 0; font-family: "Noto Serif JP", serif; font-size: 23px; font-weight: 500; }
 .auth-description { margin: 8px 0 22px; color: #858d83; font-size: 10px; line-height: 1.8; }
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 18px; padding: 4px; border: 1px solid #e6e6de; border-radius: 7px; background: #f7f6f0; }
+.auth-submit + .auth-tabs { margin-top: 20px; }
 .auth-tabs button { padding: 9px; border: 0; border-radius: 5px; background: transparent; color: #858d83; font-size: 10px; cursor: pointer; }
 .auth-tabs button.selected { background: #e9ece3; color: #4f654f; font-weight: 600; }
 .auth-form, .profile-card { display: grid; gap: 14px; }
@@ -229,6 +230,7 @@ h1, h2, p { margin-top: 0; }
 .auth-setup code { color: #526b59; font-size: 10px; }
 .profile-page .page-heading { margin-bottom: 20px; }
 .profile-card { max-width: 580px; padding: 21px; border: 1px solid #e7e6dd; border-radius: 9px; background: #fbfaf6; }
+.guest-account-card { max-width: 580px; }
 .profile-card .field-note { margin: 0; font-weight: 400; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
 .account-alert { width: min(100% - 104px, 1050px); margin: 12px auto 0; padding: 10px 13px; border-radius: 6px; font-size: 10px; line-height: 1.7; }

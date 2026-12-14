@@ -82,6 +82,35 @@ type Prompt = {
   detail: string;
 };
 
+const guestDraftStorageKey = "spa-site-guest-draft";
+
+function readGuestDraft(): string | null {
+  try {
+    return window.localStorage.getItem(guestDraftStorageKey);
+  } catch (error) {
+    console.error("ゲストの下書きを読み込めませんでした。", error);
+    return null;
+  }
+}
+
+function writeGuestDraft(content: string): boolean {
+  try {
+    window.localStorage.setItem(guestDraftStorageKey, content);
+    return true;
+  } catch (error) {
+    console.error("ゲストの下書きを保存できませんでした。", error);
+    return false;
+  }
+}
+
+function clearGuestDraft(): void {
+  try {
+    window.localStorage.removeItem(guestDraftStorageKey);
+  } catch (error) {
+    console.error("ゲストの下書きを削除できませんでした。", error);
+  }
+}
+
 function parseThemeCsv(csv: string): Prompt[] {
   const result = Papa.parse<Record<string, string>>(csv, {
     header: true,
@@ -142,6 +171,7 @@ function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("sign_in");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -155,6 +185,7 @@ function App() {
   const [accountError, setAccountError] = useState("");
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [draftSaveState, setDraftSaveState] = useState<DraftSaveState>("idle");
+  const [guestDraftSaveState, setGuestDraftSaveState] = useState<"saved" | "error">("saved");
   const [promptKind, setPromptKind] = useState<PromptKind>("all");
   const [gachaPrompt, setGachaPrompt] = useState<Prompt>(novelPrompts[0]);
   const [illustrationPrompt, setIllustrationPrompt] = useState<Prompt>(illustrationPrompts[0]);
@@ -200,12 +231,14 @@ function App() {
 
   useEffect(() => {
     if (!supabase || !user) {
-      if (!user) setScreen("home");
+      if (!user && !guestMode) setScreen("home");
       setAccountDataUserId(null);
       setDisplayName("");
       setProfileNameInput("");
-      setDraft("");
-      setDraftSaveState("idle");
+      if (!guestMode) {
+        setDraft("");
+        setDraftSaveState("idle");
+      }
       return;
     }
 
@@ -226,7 +259,7 @@ function App() {
         ?? (typeof metadataName === "string" ? metadataName : "");
       setDisplayName(name);
       setProfileNameInput(name);
-      setDraft(draftResult.data?.content ?? "");
+      setDraft(draftResult.data?.content ?? readGuestDraft() ?? "");
       setAccountDataUserId(user.id);
     }).catch((error: unknown) => {
       console.error("プロフィールと下書きを読み込めませんでした。", error);
@@ -238,7 +271,12 @@ function App() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [guestMode, user]);
+
+  useEffect(() => {
+    if (!guestMode) return;
+    setGuestDraftSaveState(writeGuestDraft(draft) ? "saved" : "error");
+  }, [draft, guestMode]);
 
   useEffect(() => {
     const client = supabase;
@@ -254,6 +292,7 @@ function App() {
             updated_at: new Date().toISOString(),
           });
           if (error) throw error;
+          clearGuestDraft();
           setDraftSaveState("saved");
         } catch (error) {
           console.error("下書きを保存できませんでした。", error);
@@ -377,68 +416,78 @@ function App() {
     return `${minutes}:${secondsPart}`;
   }
 
+  function enterGuestMode() {
+    const savedDraft = readGuestDraft();
+    if (savedDraft !== null) setDraft(savedDraft);
+    setGuestDraftSaveState("saved");
+    setAuthError("");
+    setAuthNotice("");
+    setScreen("home");
+    setGuestMode(true);
+  }
+
+  function openAuth(mode: AuthMode) {
+    if (guestMode && draft && !writeGuestDraft(draft)) {
+      setAuthError("ゲストの下書きを引き継げませんでした。この画面を閉じずに内容をコピーしてから登録してください。");
+    } else {
+      setAuthError("");
+    }
+    setAuthMode(mode);
+    setAuthNotice("");
+    setGuestMode(false);
+  }
+
   if (!authReady) {
     return <main className="auth-page"><section className="auth-card"><p>ログイン状態を確認しています…</p></section></main>;
   }
 
-  if (!supabase) {
-    return (
-      <main className="auth-page">
-        <section className="auth-card">
-          <div className="auth-brand"><span className="brand-mark"><span /></span><strong>スパ創作応援室</strong></div>
-          <p className="eyebrow">SUPABASE SETUP</p>
-          <h1>Supabaseの設定が必要です</h1>
-          <p className="auth-description">ログインとデータ保存を有効にするには、プロジェクトの環境変数を設定してください。</p>
-          <div className="auth-setup">
-            <code>VITE_SUPABASE_URL</code>
-            <code>VITE_SUPABASE_ANON_KEY</code>
-          </div>
-          <p className="auth-footnote">設定方法は README.md の「SupabaseとGitHub Pagesの設定」を確認してください。</p>
-        </section>
-      </main>
-    );
-  }
-
-  if (!user) {
+  if (!user && !guestMode) {
     return (
       <main className="auth-page">
         <section className="auth-card">
           <div className="auth-brand"><span className="brand-mark"><span /></span><strong>スパ創作応援室</strong></div>
           <p className="eyebrow">YOUR CREATIVE SPACE</p>
-          <h1>{authMode === "sign_up" ? "アカウントをつくる" : "おかえりなさい"}</h1>
-          <p className="auth-description">ログインすると、プロフィールと小説の下書きを保存できます。</p>
-          <div className="auth-tabs" role="group" aria-label="認証方法">
-            <button type="button" className={authMode === "sign_in" ? "selected" : ""} onClick={() => { setAuthMode("sign_in"); setAuthError(""); setAuthNotice(""); }}>ログイン</button>
-            <button type="button" className={authMode === "sign_up" ? "selected" : ""} onClick={() => { setAuthMode("sign_up"); setAuthError(""); setAuthNotice(""); }}>新規登録</button>
-          </div>
-          <form className="auth-form" onSubmit={submitAuth}>
-            {authMode === "sign_up" && (
-              <label>
-                表示名
-                <input value={signupName} onChange={(event) => setSignupName(event.target.value)} maxLength={80} autoComplete="nickname" required />
-              </label>
-            )}
-            <label>
-              メールアドレス
-              <input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" required />
-            </label>
-            <label>
-              パスワード
-              <input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} minLength={8} autoComplete={authMode === "sign_up" ? "new-password" : "current-password"} required />
-            </label>
-            {authError && <p className="form-message error-message" role="alert">{authError}</p>}
-            {authNotice && <p className="form-message success-message" role="status">{authNotice}</p>}
-            <button className="button button-primary auth-submit" type="submit" disabled={isSubmittingAuth}>
-              {isSubmittingAuth ? "処理中…" : authMode === "sign_up" ? "アカウントを作成" : "ログイン"}
-            </button>
-          </form>
-          <p className="auth-footnote">パスワードはSupabase Authで安全に管理されます。</p>
+          <h1>{authMode === "sign_up" ? "アカウントをつくる" : "創作をはじめよう"}</h1>
+          <p className="auth-description">登録なしですぐに練習できます。アカウントを作ると、小説の下書きとプロフィールを保存できます。</p>
+          <button className="button button-primary auth-submit" type="button" onClick={enterGuestMode}>登録せずに使う</button>
+          {supabase ? (
+            <>
+              <div className="auth-tabs" role="group" aria-label="認証方法">
+                <button type="button" className={authMode === "sign_in" ? "selected" : ""} onClick={() => { setAuthMode("sign_in"); setAuthError(""); setAuthNotice(""); }}>ログイン</button>
+                <button type="button" className={authMode === "sign_up" ? "selected" : ""} onClick={() => { setAuthMode("sign_up"); setAuthError(""); setAuthNotice(""); }}>新規登録</button>
+              </div>
+              <form className="auth-form" onSubmit={submitAuth}>
+                {authMode === "sign_up" && (
+                  <label>
+                    表示名
+                    <input value={signupName} onChange={(event) => setSignupName(event.target.value)} maxLength={80} autoComplete="nickname" required />
+                  </label>
+                )}
+                <label>
+                  メールアドレス
+                  <input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" required />
+                </label>
+                <label>
+                  パスワード
+                  <input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} minLength={8} autoComplete={authMode === "sign_up" ? "new-password" : "current-password"} required />
+                </label>
+                {authError && <p className="form-message error-message" role="alert">{authError}</p>}
+                {authNotice && <p className="form-message success-message" role="status">{authNotice}</p>}
+                <button className="button button-outline auth-submit" type="submit" disabled={isSubmittingAuth}>
+                  {isSubmittingAuth ? "処理中…" : authMode === "sign_up" ? "アカウントを作成" : "ログイン"}
+                </button>
+              </form>
+              <p className="auth-footnote">パスワードはSupabase Authで安全に管理されます。</p>
+            </>
+          ) : (
+            <p className="auth-footnote">現在、アカウント登録とオンライン保存は利用できません。練習機能はゲストとして使えます。</p>
+          )}
         </section>
       </main>
     );
   }
 
-  if (accountDataUserId !== user.id && !accountError) {
+  if (user && accountDataUserId !== user.id && !accountError) {
     return <main className="auth-page"><section className="auth-card"><p>プロフィールと下書きを読み込んでいます…</p></section></main>;
   }
 
@@ -455,14 +504,20 @@ function App() {
 
         <div className="sidebar-caption">YOUR WORKSPACE</div>
         <nav className="main-nav" aria-label="メインナビゲーション">
-          {navigation.map((item) => (
-            <button
-              className={`nav-link ${screen === item.id ? "active" : ""}`}
-              key={item.id}
-              onClick={() => setScreen(item.id)}
-              aria-current={screen === item.id ? "page" : undefined}
-            ></button>
-          ))}
+          {navigation.map((item) => {
+            const label = guestMode && item.id === "profile" ? "登録して保存" : item.label;
+            return (
+              <button
+                className={`nav-link ${screen === item.id ? "active" : ""}`}
+                key={item.id}
+                onClick={() => setScreen(item.id)}
+                aria-current={screen === item.id ? "page" : undefined}
+              >
+                <Icon name={item.icon} size={16} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </nav>
 
       </aside>
@@ -491,7 +546,7 @@ function App() {
                 <Icon name="refresh" size={14} />
               </button>
             </div>
-            <div className="topbar-right"><span>{today}</span><div className="avatar" title={user.email ?? undefined}>{(displayName || user.email || "創").slice(0, 1)}</div></div>
+            <div className="topbar-right"><span>{today}</span><div className="avatar" title={user?.email ?? (guestMode ? "ゲスト利用" : undefined)}>{guestMode ? "G" : (displayName || user?.email || "創").slice(0, 1)}</div></div>
           </div>
         </header>
 
@@ -578,7 +633,15 @@ function App() {
                   <div className="draft-box">
                     <div className="draft-heading"><span>あなたの物語</span><span>{draft.length} 文字</span></div>
                     <textarea aria-label="小説の下書き" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={100000} placeholder="最初の一行を書いてみよう。&#10;&#10;どんなに小さな言葉でも、ここから物語が始まります。" />
-                    <div className="draft-footer"><span>下書きはアカウントに自動保存されます</span><span className={`draft-status ${draftSaveState === "error" ? "draft-status-error" : ""}`}><span /> {draftSaveState === "saving" ? "保存中" : draftSaveState === "saved" ? "保存しました" : draftSaveState === "error" ? "保存に失敗しました" : "保存準備中"}</span></div>
+                    <div className="draft-footer">
+                      <span>{user ? "下書きはアカウントに自動保存されます" : "ゲストの下書きはこの端末に保存されます"}</span>
+                      <span className={`draft-status ${draftSaveState === "error" || guestDraftSaveState === "error" ? "draft-status-error" : ""}`}>
+                        <span />
+                        {user
+                          ? draftSaveState === "saving" ? "保存中" : draftSaveState === "saved" ? "保存しました" : draftSaveState === "error" ? "保存に失敗しました" : "保存準備中"
+                          : guestDraftSaveState === "saved" ? "端末内に保存" : "端末に保存できません"}
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <aside className="writing-sidebar">
@@ -619,7 +682,27 @@ function App() {
             </section>
           )}
 
-          {screen === "profile" && (
+          {screen === "profile" && guestMode && (
+            <section className="practice-page profile-page">
+              <div className="page-heading">
+                <p className="eyebrow">SAVE YOUR WORK</p>
+                <h1>作品を<span>保存する</span></h1>
+                <p>アカウントを作成すると、下書きをオンラインに保存して別の端末からも続けられます。</p>
+              </div>
+              <div className="profile-card guest-account-card">
+                {supabase ? (
+                  <div className="profile-actions">
+                    <button className="button button-primary" type="button" onClick={() => openAuth("sign_up")}>アカウントを作成</button>
+                    <button className="button button-outline" type="button" onClick={() => openAuth("sign_in")}>登録済みの方はログイン</button>
+                  </div>
+                ) : (
+                  <p className="field-note">現在、アカウント登録とオンライン保存は利用できません。</p>
+                )}
+              </div>
+            </section>
+          )}
+
+          {screen === "profile" && user && (
             <section className="practice-page profile-page">
               <div className="page-heading">
                 <p className="eyebrow">YOUR ACCOUNT</p>
